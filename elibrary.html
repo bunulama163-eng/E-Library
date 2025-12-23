@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Library System | Upload & Preview</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Two Column Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Left Column - Upload Section */
+        .upload-section {
+            background: var(--light);
+            padding: 40px;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Upload Options */
+        .upload-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--primary);
+        }
+
+        /* Form Styles */
+        .upload-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* File Upload Area */
+        .file-upload {
+            border: 3px dashed #cbd5e1;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .file-upload i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .file-upload p {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .file-upload span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: none;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn.loading {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        .submit-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Right Column - Preview Section */
+        .preview-section {
+            background: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #10b981;
+            flex-shrink: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: #f0fdf4;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #dcfce7;
+        }
+
+        .stat-box h3 {
+            color: var(--success);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Search Bar */
+        .search-box {
+            margin-bottom: 30px;
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") no-repeat 20px center;
+            background-size: 20px;
+            padding-left: 50px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Books Grid Container */
+        .books-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            min-height: 0;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding-bottom: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-cover {
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .book-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .book-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-author {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .book-description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            flex: 1;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            text-overflow: ellipsis;
+            margin-bottom: 15px;
+        }
+
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .book-size {
+            font-size: 12px;
+            color: #94a3b8;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #4338ca;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: var(--danger);
+            width: 40px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        /* Category Badge */
+        .book-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #64748b;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            max-width: 300px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .upload-section {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+                max-height: 60vh;
+            }
+
+            .preview-section {
+                max-height: 60vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .upload-section,
+            .preview-section {
+                padding: 20px;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stat-box {
+                padding: 10px 15px;
+            }
+
+            .book-card {
+                height: 380px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .upload-options {
+                flex-direction: column;
+            }
+            
+            .stat-box h3 {
+                font-size: 1.5rem;
+            }
+            
+            .preview-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .stats {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .books-container::-webkit-scrollbar,
+        .upload-form::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .books-container::-webkit-scrollbar-track,
+        .upload-form::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .books-container::-webkit-scrollbar-thumb,
+        .upload-form::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        .books-container::-webkit-scrollbar-thumb:hover,
+        .upload-form::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .book-card {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            color: white;
+            font-weight: 600;
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .notification.info {
+            background: var(--primary);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-book-reader"></i> Digital E-Library</h1>
+            <p>Upload PDFs or Google Drive links and preview them instantly. All books are stored locally in the BOOKS folder.</p>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="main-content">
+            <!-- Left Column - Upload Section -->
+            <div class="upload-section">
+                <div class="section-title">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    Upload Books
+                </div>
+
+                <!-- Upload Options Tabs -->
+                <div class="upload-options">
+                    <button type="button" class="tab-btn active" id="fileTabBtn">
+                        <i class="fas fa-file-pdf"></i> PDF File
+                    </button>
+                    <button type="button" class="tab-btn" id="driveTabBtn">
+                        <i class="fab fa-google-drive"></i> Drive Link
+                    </button>
+                </div>
+
+                <!-- File Upload Form -->
+                <form id="fileForm" class="upload-form" style="display: block;">
+                    <div class="form-group">
+                        <label for="bookTitle"><i class="fas fa-heading"></i> Book Title *</label>
+                        <input type="text" id="bookTitle" placeholder="Enter book title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookAuthor"><i class="fas fa-user-pen"></i> Author</label>
+                        <input type="text" id="bookAuthor" placeholder="Enter author name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookCategory"><i class="fas fa-tag"></i> Category</label>
+                        <select id="bookCategory">
+                            <option value="">Select Category</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Biography">Biography</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-file-upload"></i> Upload PDF File *</label>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload PDF file</p>
+                            <span>Max file size: 100MB</span>
+                            <input type="file" id="fileInput" accept=".pdf">
+                        </div>
+                        <div class="file-info" id="fileInfo">
+                            <span id="fileName"></span>
+                            <span id="fileSize"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookDescription"><i class="fas fa-align-left"></i> Description</label>
+                        <textarea id="bookDescription" placeholder="Enter book description..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="fileSubmitBtn">
+                        <i class="fas fa-plus-circle"></i> Add to Library
+                    </button>
+                </form>
+
+                <!-- Drive Link Form -->
+                <form id="driveForm" class="upload-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="driveTitle"><i class="fas fa-heading"></i> Book Title *</label>
+                        <input type="text" id="driveTitle" placeholder="Enter book title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driveAuthor"><i class="fas fa-user-pen"></i> Author</label>
+                        <input type="text" id="driveAuthor" placeholder="Enter author name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driveLink"><i class="fab fa-google-drive"></i> Google Drive Link *</label>
+                        <input type="url" id="driveLink" placeholder="https://drive.google.com/file/d/..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driveCategory"><i class="fas fa-tag"></i> Category</label>
+                        <select id="driveCategory">
+                            <option value="">Select Category</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Biography">Biography</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driveDescription"><i class="fas fa-align-left"></i> Description</label>
+                        <textarea id="driveDescription" placeholder="Enter book description..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="driveSubmitBtn">
+                        <i class="fas fa-plus-circle"></i> Add to Library
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column - Preview Section -->
+            <div class="preview-section">
+                <div class="preview-header">
+                    <div class="section-title">
+                        <i class="fas fa-book-open"></i>
+                        Library Preview
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <h3 id="totalBooks">0</h3>
+                            <p>Total Books</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="pdfCount">0</h3>
+                            <p>PDF Files</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="driveCount">0</h3>
+                            <p>Drive Links</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search books by title, author, or category...">
+                </div>
+
+                <!-- Books Container -->
+                <div class="books-container">
+                    <div class="books-grid" id="booksGrid">
+                        <!-- Books will be dynamically inserted here -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state" style="display: flex;">
+                        <i class="fas fa-books"></i>
+                        <h3>No Books Added Yet</h3>
+                        <p>Upload your first book using the form on the left!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        let books = [];
+        let currentTab = 'file';
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadBooks();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab switching
+            document.getElementById('fileTabBtn').addEventListener('click', function() {
+                switchTab('file');
+            });
+            
+            document.getElementById('driveTabBtn').addEventListener('click', function() {
+                switchTab('drive');
+            });
+
+            // File input change
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    const fileInfo = document.getElementById('fileInfo');
+                    const fileName = document.getElementById('fileName');
+                    const fileSize = document.getElementById('fileSize');
+                    
+                    fileName.textContent = file.name;
+                    fileSize.textContent = ` (${formatFileSize(file.size)})`;
+                    fileInfo.style.display = 'block';
+                }
+            });
+
+            // Form submissions
+            document.getElementById('fileForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await addBookFromFile();
+            });
+
+            document.getElementById('driveForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await addBookFromDrive();
+            });
+
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                filterBooks(e.target.value);
+            });
+        }
+
+        // Switch between upload tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (tab === 'file') {
+                document.getElementById('fileTabBtn').classList.add('active');
+                document.getElementById('fileForm').style.display = 'block';
+                document.getElementById('driveForm').style.display = 'none';
+            } else {
+                document.getElementById('driveTabBtn').classList.add('active');
+                document.getElementById('fileForm').style.display = 'none';
+                document.getElementById('driveForm').style.display = 'block';
+            }
+        }
+
+        // Add book from file upload
+        async function addBookFromFile() {
+            const title = document.getElementById('bookTitle').value.trim();
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!title) {
+                showNotification('Please enter a book title', 'error');
+                return;
+            }
+            
+            if (fileInput.files.length === 0) {
+                showNotification('Please select a PDF file', 'error');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showNotification('Please select a PDF file', 'error');
+                return;
+            }
+
+            if (file.size > 100 * 1024 * 1024) {
+                showNotification('File size exceeds 100MB limit', 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.getElementById('fileSubmitBtn');
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner"></i> Uploading...';
+
+            try {
+                // Create form data
+                const formData = new FormData();
+                formData.append('title', title);
+                formData.append('author', document.getElementById('bookAuthor').value.trim());
+                formData.append('category', document.getElementById('bookCategory').value);
+                formData.append('description', document.getElementById('bookDescription').value.trim());
+                formData.append('file', file);
+
+                // Send to backend
+                const response = await fetch(`${API_BASE_URL}/upload-file`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Book uploaded successfully!', 'success');
+                    await loadBooks();
+                    resetFileForm();
+                } else {
+                    showNotification(result.error || 'Upload failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Failed to upload book. Please check if backend server is running.', 'error');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add to Library';
+            }
+        }
+
+        // Add book from drive link
+        async function addBookFromDrive() {
+            const title = document.getElementById('driveTitle').value.trim();
+            const driveLink = document.getElementById('driveLink').value.trim();
+            
+            if (!title) {
+                showNotification('Please enter a book title', 'error');
+                return;
+            }
+            
+            if (!driveLink) {
+                showNotification('Please enter a Google Drive link', 'error');
+                return;
+            }
+            
+            if (!isValidDriveLink(driveLink)) {
+                showNotification('Please enter a valid Google Drive link', 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.getElementById('driveSubmitBtn');
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner"></i> Downloading...';
+
+            try {
+                const bookData = {
+                    title: title,
+                    author: document.getElementById('driveAuthor').value.trim(),
+                    category: document.getElementById('driveCategory').value,
+                    description: document.getElementById('driveDescription').value.trim(),
+                    drive_link: driveLink
+                };
+
+                const response = await fetch(`${API_BASE_URL}/upload-drive`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(bookData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Book downloaded successfully!', 'success');
+                    await loadBooks();
+                    resetDriveForm();
+                } else {
+                    showNotification(result.error || 'Download failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Failed to download book. Please check if backend server is running.', 'error');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add to Library';
+            }
+        }
+
+        // Load books from backend
+        async function loadBooks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/books`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    books = result.books || [];
+                    renderBooks();
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Error loading books:', error);
+                books = [];
+                renderBooks();
+                updateStats();
+            }
+        }
+
+        // Render books to the grid
+        function renderBooks() {
+            const booksGrid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (books.length === 0) {
+                booksGrid.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            booksGrid.innerHTML = '';
+
+            books.forEach(book => {
+                const bookCard = createBookCard(book);
+                booksGrid.appendChild(bookCard);
+            });
+        }
+
+        // Create book card element
+        function createBookCard(book) {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.dataset.id = book.id;
+
+            const icon = book.type === 'pdf' ? 'fa-file-pdf' : 'fa-google-drive';
+            const sizeInfo = book.file_size ? 
+                `<div class="book-size">${formatFileSize(book.file_size)}</div>` : 
+                '<div class="book-size">Drive Link</div>';
+
+            card.innerHTML = `
+                <div class="book-cover" style="background: ${getRandomColor()}">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title" title="${book.title}">${book.title}</h3>
+                    <div class="book-author">
+                        <i class="fas fa-user"></i>
+                        ${book.author || 'Unknown Author'}
+                    </div>
+                    <p class="book-description" title="${book.description || 'No description available.'}">
+                        ${book.description || 'No description available.'}
+                    </p>
+                    <div class="book-meta">
+                        <div>
+                            ${book.category ? `<span class="book-category">${book.category}</span>` : ''}
+                            ${sizeInfo}
+                        </div>
+                        <div class="book-actions">
+                            <button class="action-btn view-btn" onclick="viewBook('${book.id}')" title="View Book">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteBook('${book.id}')" title="Delete Book">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // View book
+        async function viewBook(bookId) {
+            try {
+                const book = books.find(b => b.id === bookId);
+                if (!book) return;
+
+                if (book.type === 'pdf') {
+                    // For PDFs stored locally
+                    window.open(`${API_BASE_URL}/view/${bookId}`, '_blank');
+                } else {
+                    // For Drive links
+                    window.open(book.drive_link, '_blank');
+                }
+            } catch (error) {
+                showNotification('Failed to open book', 'error');
+            }
+        }
+
+        // Delete book
+        async function deleteBook(bookId) {
+            if (!confirm('Are you sure you want to delete this book?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/delete/${bookId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Book deleted successfully!', 'warning');
+                    await loadBooks();
+                } else {
+                    showNotification(result.error || 'Delete failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting book:', error);
+                showNotification('Failed to delete book', 'error');
+            }
+        }
+
+        // Filter books
+        function filterBooks(searchTerm) {
+            const searchLower = searchTerm.toLowerCase();
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(searchLower) ||
+                (book.author && book.author.toLowerCase().includes(searchLower)) ||
+                (book.category && book.category.toLowerCase().includes(searchLower)) ||
+                (book.description && book.description.toLowerCase().includes(searchLower))
+            );
+
+            const booksGrid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            booksGrid.innerHTML = '';
+
+            if (filteredBooks.length === 0) {
+                emptyState.style.display = 'flex';
+                emptyState.innerHTML = `
+                    <i class="fas fa-search"></i>
+                    <h3>No books found</h3>
+                    <p>Try a different search term</p>
+                `;
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            filteredBooks.forEach(book => {
+                const bookCard = createBookCard(book);
+                booksGrid.appendChild(bookCard);
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const pdfBooks = books.filter(book => book.type === 'pdf').length;
+            const driveBooks = books.filter(book => book.type === 'drive').length;
+            
+            document.getElementById('totalBooks').textContent = books.length;
+            document.getElementById('pdfCount').textContent = pdfBooks;
+            document.getElementById('driveCount').textContent = driveBooks;
+        }
+
+        // Utility functions
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getRandomColor() {
+            const colors = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function isValidDriveLink(link) {
+            return link.includes('drive.google.com');
+        }
+
+        function resetFileForm() {
+            document.getElementById('fileForm').reset();
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+        }
+
+        function resetDriveForm() {
+            document.getElementById('driveForm').reset();
+        }
+
+        function showNotification(message, type) {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notif => notif.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                                  type === 'warning' ? 'exclamation-triangle' : 
+                                  type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
